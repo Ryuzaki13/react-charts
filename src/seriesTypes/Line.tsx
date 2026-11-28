@@ -7,7 +7,9 @@ import useChartContext from "../utils/chartContext";
 //
 import { monotoneX } from "../utils/curveMonotone";
 import { DatumLabel, getDatumLabelFontSize } from "./DatumLabel";
+import { LineDifferenceArea } from "./LineDifferenceArea";
 import { datumElementTransition } from "./datumElementTransition";
+import { getPrimary, getSecondary } from "./lineCoordinates";
 
 const datumLabelOffset = 8;
 const datumLabelEdgePadding = 2;
@@ -35,6 +37,20 @@ export default function Line<TDatum>({
                 transform: translate(gridDimensions.left, gridDimensions.top),
             }}
         >
+            {elementType === "line" &&
+                !primaryAxis.isVertical &&
+                secondaryAxis.axisFamily === "linear" &&
+                !secondaryAxis.stacked &&
+                secondaryAxis.differenceFill && (
+                    <LineDifferenceArea
+                        primaryAxis={primaryAxis}
+                        secondaryAxis={secondaryAxis}
+                        series={allSeries}
+                        fill={secondaryAxis.differenceFill}
+                        width={gridDimensions.width}
+                        height={gridDimensions.height}
+                    />
+                )}
             {allSeries.map((series, i) => {
                 const style = getSeriesStatusStyle(series, focusedDatum);
 
@@ -209,24 +225,6 @@ function getX<TDatum>(datum: Datum<TDatum>, primaryAxis: Axis<TDatum>, secondary
 
 function getY<TDatum>(datum: Datum<TDatum>, primaryAxis: Axis<TDatum>, secondaryAxis: Axis<TDatum>): number {
     return primaryAxis.isVertical ? getPrimary(datum, primaryAxis) : getSecondary(datum, secondaryAxis);
-}
-
-function getPrimary<TDatum>(datum: Datum<TDatum>, primaryAxis: Axis<TDatum>): number {
-    let primary = primaryAxis.scale(datum.primaryValue) ?? NaN;
-
-    if (primaryAxis.axisFamily === "band") {
-        primary += primaryAxis.scale.bandwidth() / 2;
-    }
-
-    return primary;
-}
-
-function getSecondary<TDatum>(datum: Datum<TDatum>, secondaryAxis: Axis<TDatum>): number {
-    if (secondaryAxis.stacked) {
-        return secondaryAxis.scale(datum.stackData?.[1] ?? NaN) ?? NaN;
-    }
-
-    return secondaryAxis.scale(datum.secondaryValue) ?? NaN;
 }
 
 function getSecondaryStart<TDatum>(datum: Datum<TDatum>, secondaryAxis: Axis<TDatum>): number {

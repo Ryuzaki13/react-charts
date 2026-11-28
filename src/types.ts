@@ -261,8 +261,18 @@ export type AxisTimeOptions<TDatum> = AxisOptionsBase & {
     };
 };
 
+/** Цвет области задаёт знак разности значений двух линий на общей числовой оси Y. */
+export type LineDifferenceFill = {
+    readonly seriesId: string;
+    readonly referenceSeriesId: string;
+    readonly positiveColor: string;
+    readonly negativeColor: string;
+};
+
 export type AxisLinearOptions<TDatum> = AxisOptionsBase & {
     scaleType?: "linear" | "log";
+    /** Сравнивает указанные линии без накопления на участках, где видны обе кривые. */
+    differenceFill?: LineDifferenceFill;
     getValue: (datum: TDatum) => ChartValue<number>;
     min?: number;
     max?: number;
